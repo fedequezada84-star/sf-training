@@ -34,7 +34,7 @@ useEffect(() => {
 
   cargarAlumnos();
 }, []);
-  async function agregarAlumno(e: React.FormEvent) {
+async function agregarAlumno(e: React.FormEvent) {
   e.preventDefault();
 
   if (!nombre.trim() || !email.trim()) {
@@ -43,24 +43,44 @@ useEffect(() => {
 
   const supabase = createClient();
 
-  const { data, error } = await supabase
-    .from("alumnos")
-    .insert({
-      nombre: nombre.trim(),
-      email: email.trim(),
-    })
-    .select()
-    .single();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
 
-  if (error) {
-    console.error(error);
-    alert("No se pudo guardar el alumno.");
+  if (!session?.access_token) {
+    alert("Sesión no válida. Volvé a iniciar sesión.");
     return;
   }
 
-  setAlumnos((prev) => [...prev, data]);
+  const respuesta = await fetch("/api/crear-alumno", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({
+      nombre: nombre.trim(),
+      email: email.trim(),
+    }),
+  });
+
+  const resultado = await respuesta.json();
+
+  if (!respuesta.ok) {
+    console.error(resultado.error);
+    alert(resultado.error || "No se pudo crear el alumno.");
+    return;
+  }
+
+  setAlumnos((prev) => [...prev, resultado.alumno]);
   setNombre("");
   setEmail("");
+
+  alert(
+    `Alumno creado correctamente.\n\nContraseña temporal: ${resultado.passwordTemporal}\n\nGuardala y entregásela al alumno.`
+  );
+setNombre("");
+setEmail("");
 }
 
   return (

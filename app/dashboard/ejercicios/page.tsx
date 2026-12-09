@@ -317,7 +317,25 @@ export default function Ejercicios() {
                           {ejercicio.descripcion}
                         </p>
                       )}
+<details className="mt-4">
+  <summary className="cursor-pointer text-emerald-400 font-semibold">
+    🖼️ Ver imagen
+  </summary>
 
+  <div className="mt-3">
+    {ejercicio.imagen_url ? (
+      <img
+        src={ejercicio.imagen_url}
+        alt={`Ejecución de ${ejercicio.nombre}`}
+        className="w-full max-w-md rounded-xl border border-neutral-800 bg-white"
+      />
+    ) : (
+      <p className="text-neutral-500">
+        Este ejercicio todavía no tiene imagen.
+      </p>
+    )}
+  </div>
+</details>
 {ejercicio.imagen_musculos_url && (
   <div className="mt-4">
     <p className="text-sm text-neutral-400 mb-2">
@@ -331,16 +349,7 @@ export default function Ejercicios() {
   </div>
 )}
 
-                      {ejercicio.video_url && (
-                        <a
-                          href={ejercicio.video_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-block mt-3 text-emerald-400 font-semibold underline"
-                        >
-                          Ver video de YouTube
-                        </a>
-                      )}
+
 
 
 
@@ -372,7 +381,7 @@ export default function Ejercicios() {
                     </button>
                   </div>
 
-                  {!tieneAmbos && (
+{false && (
                     <div className="mt-5 border-t border-neutral-700 pt-4">
                       <p className="text-sm text-neutral-400 mb-3">
                         Falta{" "}

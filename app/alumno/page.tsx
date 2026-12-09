@@ -111,6 +111,11 @@ if (perfil?.rol === "administrador" || perfil?.rol === "entrenadora") {
         ),
       })),
   }));
+  async function cerrarSesion() {
+  const supabase = createClient();
+  await supabase.auth.signOut();
+  window.location.href = "/login";
+}
   if (loading) {
     return (
       <main className="min-h-screen bg-neutral-950 text-white p-8">
@@ -127,6 +132,15 @@ if (perfil?.rol === "administrador" || perfil?.rol === "entrenadora") {
         <p className="text-emerald-500 font-bold tracking-[0.3em]">
           SF TRAINING
         </p>
+        <div className="flex justify-end mt-2">
+  <button
+    type="button"
+    onClick={cerrarSesion}
+    className="bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 rounded-xl px-4 py-2 text-sm"
+  >
+    Cerrar sesión
+  </button>
+</div>
 
         <h1 className="text-4xl font-bold mt-2">
           Hola{alumno ? `, ${alumno.nombre}` : ""}

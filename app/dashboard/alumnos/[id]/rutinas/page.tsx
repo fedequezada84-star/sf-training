@@ -101,10 +101,14 @@ dia: dia,
               onChange={(e) => setTipo(e.target.value)}
               className="w-full bg-neutral-800 border border-neutral-700 rounded-xl p-4 mb-6 outline-none focus:border-emerald-500"
             >
-              <option value="Pesas">Pesas</option>
-              <option value="Funcional">Funcional</option>
-              <option value="Core">Core</option>
-              <option value="Pliometría">Pliometría</option>
+<option value="Pesas">Pesas</option>
+<option value="Funcional">Funcional</option>
+<option value="Core">Core</option>
+<option value="Pliometría">Pliometría</option>
+<option value="Basquet">Basquet</option>
+<option value="Futbol">Futbol</option>
+<option value="Natacion">Natacion</option>
+<option value="Trail running">Trail running</option>
             </select>
 
 <div className="grid grid-cols-2 gap-4 mb-4">

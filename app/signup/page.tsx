@@ -10,24 +10,72 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  async function handleSignup(e: React.FormEvent) {
-    e.preventDefault();
-    setMessage("");
+async function handleSignup(e: React.FormEvent) {
+  e.preventDefault();
+  setMessage("");
 
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+  const emailLimpio = email.trim().toLowerCase();
 
-    if (error) {
-      setMessage(error.message);
-      return;
-    }
+  // Primero verificamos que el email ya esté cargado como alumno
+  const { data: alumno, error: alumnoError } = await supabase
+    .from("alumnos")
+    .select("id, user_id, estado, activo")
+    .eq("email", emailLimpio)
+    .maybeSingle();
 
-    setMessage(
-      "Cuenta creada. Revisá tu email para confirmar la cuenta."
-    );
+  if (alumnoError) {
+    setMessage("No se pudo verificar el alumno.");
+    return;
   }
+
+  if (!alumno) {
+    setMessage(
+      "Este email todavía no está registrado como alumno de SF Training."
+    );
+    return;
+  }
+
+  if (alumno.user_id) {
+    setMessage("Este alumno ya tiene una cuenta. Ingresá desde Iniciar sesión.");
+    return;
+  }
+
+  if (alumno.estado !== "aprobado" || !alumno.activo) {
+    setMessage("Tu acceso todavía no está habilitado.");
+    return;
+  }
+
+  const { data, error } = await supabase.auth.signUp({
+    email: emailLimpio,
+    password,
+  });
+
+  if (error) {
+    setMessage(error.message);
+    return;
+  }
+
+  if (!data.user) {
+    setMessage("No se pudo crear la cuenta.");
+    return;
+  }
+
+  const { error: vincularError } = await supabase
+    .from("alumnos")
+    .update({
+      user_id: data.user.id,
+    })
+    .eq("id", alumno.id);
+
+  if (vincularError) {
+    setMessage("La cuenta se creó, pero no se pudo vincular al alumno.");
+    return;
+  }
+
+  setMessage(
+    "Cuenta creada correctamente. Ya podés iniciar sesión."
+  );
+}
 
   return (
     <main className="min-h-screen bg-black text-white flex items-center justify-center px-6">

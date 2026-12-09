@@ -19,9 +19,10 @@ export default function NuevoEjercicio() {
   const [musculoPrincipal, setMusculoPrincipal] = useState("");
   const [musculosSecundarios, setMusculosSecundarios] = useState("");
   const [tipo, setTipo] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [imagenUrl, setImagenUrl] = useState("");
-  const [imagenMusculosUrl, setImagenMusculosUrl] = useState("");
+
+const [imagenUrl, setImagenUrl] = useState("");
+const [imagenMusculosUrl, setImagenMusculosUrl] = useState("");
+const [imagenFile, setImagenFile] = useState<File | null>(null);
   const [descripcion, setDescripcion] = useState("");
 
   const [guardando, setGuardando] = useState(false);
@@ -61,7 +62,7 @@ export default function NuevoEjercicio() {
       setMusculoPrincipal(data.musculo_principal ?? "");
       setMusculosSecundarios(data.musculos_secundarios ?? "");
       setTipo(data.tipo ?? "");
-      setVideoUrl(data.video_url ?? "");
+
       setImagenUrl(data.imagen_url ?? "");
       setImagenMusculosUrl(data.imagen_musculos_url ?? "");
       setDescripcion(data.descripcion ?? "");
@@ -95,29 +96,39 @@ export default function NuevoEjercicio() {
     setGuardando(true);
     setMensaje("");
 
-    const supabase = createClient();
+const supabase = createClient();
 
-const videoAutomatico = videoUrl.trim() || null;
-const imagenAutomatica = imagenUrl.trim() || null;
+let imagenFinal = imagenUrl.trim() || null;
+const videoFinal = null;
 
-let videoFinal = videoAutomatico;
-let imagenFinal = imagenAutomatica;
+if (imagenFile) {
+  const extension = imagenFile.name.split(".").pop() || "png";
 
-if (!videoFinal || !imagenFinal) {
-  try {
-    const respuesta = await fetch(
-      `/api/youtube-search?q=${encodeURIComponent(nombre.trim())}`
-    );
+  const nombreArchivo = `${nombre
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "")}_${Date.now()}.${extension}`;
 
-    if (respuesta.ok) {
-      const multimedia = await respuesta.json();
+  const { error: uploadError } = await supabase.storage
+    .from("ilustraciones-ejercicios")
+    .upload(nombreArchivo, imagenFile, {
+upsert: false,
+      contentType: imagenFile.type,
+    });
 
-      videoFinal = videoFinal ?? multimedia.video_url ?? null;
-      imagenFinal = imagenFinal ?? multimedia.imagen_url ?? null;
-    }
-  } catch {
-    // Si YouTube falla, el ejercicio se guarda igual.
+  if (uploadError) {
+    console.error(uploadError);
+    setMensaje("No se pudo subir la imagen.");
+    setGuardando(false);
+    return;
   }
+
+  const { data: publicUrl } = supabase.storage
+    .from("ilustraciones-ejercicios")
+    .getPublicUrl(nombreArchivo);
+
+  imagenFinal = publicUrl.publicUrl;
 }
 
 const textoEjercicio = nombre.trim().toLowerCase();
@@ -213,7 +224,7 @@ const datos = {
     coincidenciaMusculos?.secundarios ||
     null,
   tipo: tipo.trim(),
-  video_url: videoFinal,
+
   imagen_url: imagenFinal,
   imagen_musculos_url: imagenMusculosUrl.trim() || null,
   descripcion: descripcion.trim() || null,
@@ -344,29 +355,28 @@ const datos = {
               className="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3"
             />
 
-            <label className="block text-sm mb-2 mt-6">
-              Video de YouTube
-            </label>
+<div className="mt-6">
+  <p className="text-sm text-neutral-400">
+    Los videos de demostración ya no se utilizan en SF Training.
+  </p>
+</div>
 
-            <input
-              type="url"
-              value={videoUrl}
-              onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="https://youtube.com/..."
-              className="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3"
-            />
+<label className="block text-sm mb-2 mt-6">
+  Imagen del ejercicio
+</label>
 
-            <label className="block text-sm mb-2 mt-6">
-              URL de imagen
-            </label>
+<input
+  type="file"
+  accept="image/*"
+  onChange={(e) => setImagenFile(e.target.files?.[0] ?? null)}
+  className="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3"
+/>
 
-            <input
-              type="url"
-              value={imagenUrl}
-              onChange={(e) => setImagenUrl(e.target.value)}
-              placeholder="https://..."
-              className="w-full bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3"
-            />
+{imagenFile && (
+  <p className="text-sm text-emerald-400 mt-2">
+    Imagen seleccionada: {imagenFile.name}
+  </p>
+)}
 
             <label className="block text-sm mb-2 mt-6">
               Imagen de músculos trabajados
