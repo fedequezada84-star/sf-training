@@ -37,7 +37,12 @@ export async function POST(request: Request) {
         .eq("user_id", user.id)
         .maybeSingle();
 
-    if (perfilConsultaError || !perfil) {
+console.log("DEBUG PERFIL:", {
+  userId: user.id,
+  perfil,
+  perfilConsultaError,
+});
+        if (perfilConsultaError || !perfil) {
       return NextResponse.json(
         { error: "No tenés permisos para crear alumnos." },
         { status: 403 }
