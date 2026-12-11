@@ -30,12 +30,12 @@ export async function POST(request: Request) {
     );
 
     // Verificar que sea administrador o entrenadora
-    const { data: perfil, error: perfilConsultaError } =
-      await supabaseAdmin
-        .from("perfiles")
-        .select("rol, es_entrenadora")
-        .eq("user_id", user.id)
-        .maybeSingle();
+const { data: perfil, error: perfilConsultaError } =
+  await supabaseAuth
+    .from("perfiles")
+    .select("rol, es_entrenadora")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
 console.log("DEBUG PERFIL:", {
   userId: user.id,
